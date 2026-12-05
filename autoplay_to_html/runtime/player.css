@@ -1,0 +1,75 @@
+html, body { margin: 0; height: 100%; background: #f4f4f2; overflow: hidden;
+  font-family: Tahoma, "Segoe UI", Verdana, sans-serif; color: #222; }
+#viewport { position: fixed; inset: 0; display: flex; align-items: center; justify-content: center; }
+#window { position: relative; transform-origin: center center; box-shadow: 0 1px 12px rgba(0,0,0,.18); }
+#stage, #layer { position: absolute; inset: 0; overflow: hidden; }
+#layer { pointer-events: none; }
+#layer > * { pointer-events: auto; }
+.page { position: absolute; inset: 0; background-size: 100% 100%; background-repeat: no-repeat; }
+.obj { position: absolute; box-sizing: border-box; }
+.obj.text { white-space: pre-wrap; overflow-wrap: normal; line-height: 1.15; overflow: visible; user-select: none; display: flex; }
+.obj.text > span { display: block; width: 100%; }
+.obj.text.vcenter { align-items: center; }
+.obj.hotspot.pane-over { box-shadow: inset 1px 1px 0 rgba(255,255,255,.85), inset -1px -1px 0 rgba(0,0,0,.65); }
+.obj.hotspot.pane-down { box-shadow: inset 1px 1px 0 rgba(0,0,0,.65), inset -1px -1px 0 rgba(255,255,255,.85); }
+.obj.textbox { overflow: hidden; white-space: pre-wrap; word-wrap: break-word; padding: 1px 3px; line-height: 1.2; }
+.obj.textbox.vscroll { overflow-y: scroll; }
+.obj.textbox.border { border: 1px solid #7f9db9; }
+.obj.textbox.sunken { border: 2px inset #ccc; }
+.obj.textbox::-webkit-scrollbar { width: 16px; }
+.obj.textbox::-webkit-scrollbar-track { background: #ece9d8; }
+.obj.textbox::-webkit-scrollbar-thumb { background: #c1d2ee; border: 1px solid #8eabd9; }
+.obj.media video { width: 100%; height: 100%; display: block; background: inherit; object-fit: contain; }
+.obj.flash > * { width: 100%; height: 100%; }
+.obj.slideshow { overflow: hidden; cursor: zoom-in; }
+.obj.slideshow img { position: absolute; inset: 0; width: 100%; height: 100%; object-fit: contain; opacity: 0; transition: opacity .8s; }
+.obj.slideshow img.on { opacity: 1; }
+.obj.slideshow .ss-nav { position: absolute; top: 50%; transform: translateY(-50%); z-index: 2; border: 0; width: 26px; height: 44px;
+  background: rgba(0,0,0,.4); color: #fff; font-size: 22px; cursor: pointer; opacity: 0; transition: opacity .2s; }
+.obj.slideshow:hover .ss-nav { opacity: 1; }
+.obj.slideshow .ss-nav.prev { left: 0; } .obj.slideshow .ss-nav.next { right: 0; }
+.obj.placeholder { border: 1px dashed rgba(255,255,255,.5); color: #ccc; font: 11px Tahoma, sans-serif;
+  display: flex; align-items: center; justify-content: center; text-align: center; background: rgba(0,0,0,.35); }
+body.debug .obj { outline: 1px dashed rgba(0,255,255,.8); }
+body.debug .obj::after { content: attr(data-name); position: absolute; left: 0; top: -12px;
+  font: 9px monospace; color: #0ff; background: rgba(0,0,0,.6); white-space: nowrap; }
+
+#restart, #restore { position: fixed; left: 50%; top: 50%; transform: translate(-50%, -50%); z-index: 60;
+  font: 14px -apple-system, "Helvetica Neue", Arial, sans-serif; padding: 8px 20px; border-radius: 4px;
+  border: 1px solid #ccc; background: #fff; color: #222; cursor: pointer; }
+#restart[hidden], #restore[hidden] { display: none; }
+
+/* Windows XP-style dialog */
+.dialog-backdrop { position: absolute; inset: 0; display: flex; align-items: center; justify-content: center;
+  background: rgba(0,0,0,.15); z-index: 20; }
+.dialog { min-width: 260px; max-width: 80%; background: #ece9d8; color: #000; font: 11px Tahoma, sans-serif;
+  border: 1px solid #0831d9; border-radius: 7px 7px 0 0; box-shadow: 2px 3px 10px rgba(0,0,0,.5); }
+.dialog .title { background: linear-gradient(#0a5fe6, #0841c4 60%, #0a4ad6); color: #fff; font-weight: bold;
+  padding: 5px 8px; border-radius: 6px 6px 0 0; font-size: 12px; }
+.dialog .body { display: flex; gap: 12px; padding: 14px 14px 8px; align-items: center; white-space: pre-wrap; }
+.dialog .icon { width: 32px; height: 32px; flex: none; border-radius: 50%; display: flex; align-items: center;
+  justify-content: center; font: bold 20px Tahoma, sans-serif; color: #fff; background: #2d6be0; }
+.dialog .icon.stop { background: #d62a1e; } .dialog .icon.warn { background: #e9b820; color: #000; border-radius: 3px; }
+.dialog .buttons { display: flex; gap: 6px; justify-content: center; padding: 6px 12px 12px; }
+.dialog button { min-width: 75px; font: 11px Tahoma, sans-serif; padding: 3px 8px; background: #f4f3ee;
+  border: 1px solid #003c74; border-radius: 3px; cursor: pointer; }
+.dialog button:focus { outline: 1px dotted #000; outline-offset: -4px; }
+
+/* viewer overlay: documents, folders, pictures */
+.viewer { position: fixed; inset: 0; z-index: 40; background: rgba(250,250,248,.97); display: flex; flex-direction: column; }
+.viewer header { display: flex; align-items: center; gap: 10px; padding: 8px 12px; border-bottom: 1px solid #e2e2e2;
+  color: #222; font: 13px -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.viewer header .name { flex: 1; overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.viewer header a, .viewer header button { color: #222; background: #fff; border: 1px solid #ccc; border-radius: 4px;
+  padding: 4px 12px; font: 13px -apple-system, "Helvetica Neue", Arial, sans-serif; cursor: pointer; text-decoration: none; }
+.viewer .content { flex: 1; min-height: 0; display: flex; align-items: center; justify-content: center; position: relative; }
+.viewer iframe { width: min(900px, 96vw); height: 100%; border: 0; border-left: 1px solid #e2e2e2; border-right: 1px solid #e2e2e2; background: #fff; }
+.viewer .content img, .viewer .content video { max-width: 96vw; max-height: 100%; object-fit: contain; }
+.viewer .nav { position: absolute; top: 50%; transform: translateY(-50%); font-size: 34px; color: #444;
+  background: rgba(255,255,255,.8); border: 1px solid #ddd; width: 44px; height: 70px; cursor: pointer; }
+.viewer .nav.prev { left: 10px; } .viewer .nav.next { right: 10px; }
+.viewer .strip { display: flex; gap: 6px; overflow-x: auto; padding: 8px; border-top: 1px solid #e2e2e2; }
+.viewer .strip img { height: 60px; opacity: .6; cursor: pointer; border: 2px solid transparent; }
+.viewer .strip img.on { opacity: 1; border-color: #117ACA; }
+.viewer .files { font: 14px -apple-system, "Helvetica Neue", Arial, sans-serif; }
+.viewer .files a { color: #117ACA; display: block; padding: 4px 0; }
