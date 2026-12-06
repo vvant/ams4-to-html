@@ -31,7 +31,7 @@ const profile = mkdtempSync(join(process.env.TMPDIR || tmpdir(), "ap2html-"));
 // --single-process: works where macOS sandboxes block Chrome's child-process handshake.
 const chrome = spawn(findChrome(), [
   "--remote-debugging-pipe", "--single-process", "--user-data-dir=" + profile, "--no-first-run",
-  "--no-default-browser-check", "--autoplay-policy=no-user-gesture-required", "--allow-file-access-from-files",
+  "--no-default-browser-check", "--autoplay-policy=no-user-gesture-required", "--mute-audio", "--allow-file-access-from-files",
   "--window-size=1000,800", "about:blank",
 ], { stdio: ["ignore", "ignore", "pipe", "pipe", "pipe"] });
 chrome.stderr.on("data", () => {});
