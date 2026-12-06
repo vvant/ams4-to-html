@@ -78,7 +78,8 @@
   function pageByName(name) {
     const n = interp(name);
     const idx = { "%pagefirst%": 0, "%pagelast%": P.pages.length - 1,
-      "%pagenext%": Math.min(pageIndex + 1, P.pages.length - 1), "%pageprev%": Math.max(pageIndex - 1, 0) }[n.toLowerCase()];
+      "%pagenext%": Math.min(pageIndex + 1, P.pages.length - 1),
+      "%pageprev%": Math.max(pageIndex - 1, 0), "%pageprevious%": Math.max(pageIndex - 1, 0) }[n.toLowerCase()];
     if (idx !== undefined) return idx;
     return P.pages.findIndex((p) => p.name.toLowerCase() === n.toLowerCase());
   }

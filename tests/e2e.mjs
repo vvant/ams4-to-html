@@ -153,11 +153,11 @@ for (const pg of pages) {
     const jump = clicks.find((a) => a.name === "Jump");
     if (jump) {
       await evaluate(`window.__autoplay.showPage(${n - 1})`); await sleep(250);
+      const want = await evaluate(`(() => { const k = window.__autoplay.pageByName(${JSON.stringify(jump.params.PageName)}); return k >= 0 ? window.AUTOPLAY_PROJECT.pages[k].name : null; })()`);
       const c = await centre(pg.name, o.name);
       await mouse("mouseMoved", c.x, c.y); await mouse("mousePressed", c.x, c.y); await mouse("mouseReleased", c.x, c.y);
       await sleep(350);
       const now = await evaluate("window.__autoplay.page");
-      const want = await evaluate(`(() => { const k = window.__autoplay.pageByName(${JSON.stringify(jump.params.PageName)}); return k >= 0 ? window.AUTOPLAY_PROJECT.pages[k].name : null; })()`);
       results.jumps.push({ from: pg.name, obj: o.name, to: now, want, ok: now === want });
       if (now !== want) fail(`jump ${pg.name}/${o.name} -> ${now}, want ${want}`);
     }

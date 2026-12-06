@@ -58,8 +58,9 @@ def _url(rel: str) -> str:
 
 
 class Assets:
-    def __init__(self, outdir: str, mode: str = "copy", log=print, video_crf: int = 18):
+    def __init__(self, outdir: str, mode: str = "copy", log=print, video_crf: int = 18, link_base: str | None = None):
         self.outdir = os.path.abspath(outdir)
+        self.link_base = os.path.abspath(link_base) if link_base else self.outdir
         self.mode = mode
         self.log = log
         self.crf = video_crf
@@ -81,7 +82,7 @@ class Assets:
     def _place(self, src: str, rel: str) -> str:
         """Copy (or link in place) an unchanged file; returns URL."""
         if self.mode == "link":
-            return _url(os.path.relpath(src, self.outdir))
+            return _url(os.path.relpath(src, self.link_base))
         out = os.path.join(self.outdir, rel)
         os.makedirs(os.path.dirname(out), exist_ok=True)
         if not _fresh(out, src) or os.path.getsize(out) != os.path.getsize(src):

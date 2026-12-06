@@ -47,7 +47,7 @@ def load_config(path):
     def p(v):
         return os.path.abspath(os.path.join(base, os.path.expanduser(v))) if v else v
 
-    for k in ("project", "cd_root", "built_backgrounds", "flash_runtime", "output"):
+    for k in ("project", "cd_root", "built_backgrounds", "flash_runtime", "output", "link_base"):
         if cfg.get(k):
             cfg[k] = p(cfg[k])
     cfg["extra_cd_roots"] = [p(x) for x in cfg.get("extra_cd_roots", [])]
@@ -95,7 +95,7 @@ def build(cfg, log=print):
     roots = [os.path.join(os.path.dirname(cfg["project"]), "Resources"),
              os.path.dirname(cfg["project"])] + cfg["resource_dirs"]
     resolver = Resolver(cfg.get("cd_root"), roots, cfg.get("extra_cd_roots", []))
-    assets = Assets(out, cfg.get("media_mode", "copy"), log=log)
+    assets = Assets(out, cfg.get("media_mode", "copy"), log=log, link_base=cfg.get("link_base"))
     table, missing, substitutions, notes = {}, [], [], ([cfg["notes"]] if cfg.get("notes") else [])
 
     # built page backgrounds (data/MenuN.bah): one per distinct background image, in page order
@@ -212,7 +212,9 @@ def build(cfg, log=print):
             for v in swfs:
                 src = next(r["source"] for r in assets.records if r.get("url") == v["url"])
                 with open(src, "rb") as f:
-                    bundle[v["url"]] = base64.b64encode(f.read()).decode()
+                    b64 = base64.b64encode(f.read()).decode()
+                bundle[v["url"]] = b64
+                bundle[os.path.basename(v["url"])] = b64
             with open(os.path.join(out, "flash-bundle.js"), "w") as f:
                 f.write("window.__FILE_ASSETS=Object.assign(window.__FILE_ASSETS||{},%s);\n" % json.dumps(bundle))
             flash_scripts = ["flash-bundle.js", "runtime/file-shim.js", "runtime/ruffle/ruffle-wasm-assets.js",
